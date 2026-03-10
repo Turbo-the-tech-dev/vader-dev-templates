@@ -18,7 +18,7 @@ jobs:
       # TypeScript / Node.js
       - name: Setup Node.js
         if: ${{ inputs.language == 'typescript' }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '20'
           cache: 'npm'
