@@ -1,0 +1,70 @@
+name: Reusable Lint & Test
+on:
+  workflow_call:
+    inputs:
+      language:
+        description: 'Target language (typescript, rust, flutter, go)'
+        required: true
+        type: string
+
+jobs:
+  lint-test:
+    name: Lint & Test (${{ inputs.language }})
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      # TypeScript / Node.js
+      - name: Setup Node.js
+        if: ${{ inputs.language == 'typescript' }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - name: Lint & Test (TypeScript)
+        if: ${{ inputs.language == 'typescript' }}
+        run: |
+          npm ci
+          npm run lint
+          npm test
+
+      # Rust
+      - name: Setup Rust
+        if: ${{ inputs.language == 'rust' }}
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - name: Lint & Test (Rust)
+        if: ${{ inputs.language == 'rust' }}
+        run: |
+          cargo fmt --check
+          cargo clippy -- -D warnings
+          cargo test
+
+      # Flutter
+      - name: Setup Flutter
+        if: ${{ inputs.language == 'flutter' }}
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+      - name: Lint & Test (Flutter)
+        if: ${{ inputs.language == 'flutter' }}
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      # Go
+      - name: Setup Go
+        if: ${{ inputs.language == 'go' }}
+        uses: actions/setup-go@v5
+        with:
+          go-version: 'stable'
+          cache: true
+      - name: Lint & Test (Go)
+        if: ${{ inputs.language == 'go' }}
+        run: |
+          go vet ./...
+          go test -v ./...

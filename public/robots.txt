@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://Turbo-the-tech-dev.github.io/vader-dev-templates/sitemap.xml
